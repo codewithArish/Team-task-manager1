@@ -1,78 +1,163 @@
 # TaskFlow — Team Task Manager
 
-A full-stack TaskFlow application for project and task management with role-based access control.
+A full-stack task management application with project collaboration, role-based access control, and real-time task tracking.
 
-## Features
+## 🎯 Features
 
-- Authentication with signup/login and JWT-based sessions
-- Role-based access control (Admin / Member)
-- Project creation, member invitations, and management
-- Task creation, assignment, status tracking, and overdue detection
-- Dashboard summaries for projects, tasks, and overdue items
-- Local SQLite support and PostgreSQL-ready configuration for deployment
+- **Authentication**: Secure signup/login with JWT sessions
+- **Role-Based Access**: Admin and Member roles with granular permissions
+- **Project Management**: Create projects, invite team members, manage collaborators
+- **Task Management**: Create, assign, track task status (todo, in-progress, done), set due dates
+- **Dashboard**: Summary view of projects, tasks, and overdue items
+- **Team Collaboration**: Invite members by email, view team assignments
+- **Status Tracking**: Monitor task progress and identify overdue items
 
-## Backend
+## 🚀 Quick Start
 
-### Setup
+### Prerequisites
+- Node.js 16+ and npm
 
-1. Open `backend/.env.example` and copy values into `backend/.env`.
-2. Install dependencies:
+### Local Development
+
+1. **Clone and install**:
    ```bash
-   cd backend
+   cd taskflow
    npm install
+   cd backend && npm install
+   cd ../frontend && npm install
    ```
-3. Start the backend server:
+
+2. **Set up environment files**:
+   ```bash
+   # Backend
+   cp backend/.env.example backend/.env
+   
+   # Frontend
+   cp frontend/.env.example frontend/.env
+   ```
+
+3. **Run both services** (from root):
    ```bash
    npm run dev
    ```
+   - Backend: http://localhost:4000
+   - Frontend: http://localhost:5173
 
-### Available endpoints
+4. **Default admin login**:
+   - Email: `admin@taskflow.com`
+   - Password: `Admin123!`
 
-- `POST /api/auth/signup`
-- `POST /api/auth/login`
-- `GET /api/auth/me`
-- `GET /api/projects`
-- `POST /api/projects`
-- `GET /api/projects/:id`
-- `PUT /api/projects/:id`
-- `DELETE /api/projects/:id`
-- `POST /api/projects/:id/members`
-- `DELETE /api/projects/:id/members/:userId`
-- `GET /api/tasks`
-- `POST /api/tasks`
-- `GET /api/tasks/:id`
-- `PUT /api/tasks/:id`
-- `DELETE /api/tasks/:id`
-- `GET /api/dashboard/summary`
+## 📚 API Endpoints
 
-## Frontend
+### Authentication
+- `POST /api/auth/signup` - Create new account
+- `POST /api/auth/login` - Login and get JWT token
+- `GET /api/auth/me` - Get current user info
 
-### Setup
+### Projects
+- `GET /api/projects` - List accessible projects
+- `POST /api/projects` - Create new project
+- `GET /api/projects/:id` - Get project details
+- `PUT /api/projects/:id` - Update project
+- `DELETE /api/projects/:id` - Delete project
+- `POST /api/projects/:id/members` - Invite team member
+- `DELETE /api/projects/:id/members/:userId` - Remove team member
 
-1. Install dependencies:
-   ```bash
-   cd frontend
-   npm install
-   ```
-2. Start the development site:
-   ```bash
-   npm run dev
-   ```
-3. Open the local URL shown by Vite (usually `http://localhost:5173`).
+### Tasks
+- `GET /api/tasks` - List tasks
+- `POST /api/tasks` - Create task
+- `GET /api/tasks/:id` - Get task details
+- `PUT /api/tasks/:id` - Update task (status, assignment, dates)
+- `DELETE /api/tasks/:id` - Delete task
 
-## Deployment
+### Dashboard
+- `GET /api/dashboard/summary` - Get stats (projects, tasks, overdue)
 
-The backend is configured to use `DATABASE_URL` for PostgreSQL, making it compatible with Railway deployment.
+## 🚀 Deployment on Railway
 
-Use Railway to deploy the backend and set `JWT_SECRET`, `DATABASE_URL`, and `CLIENT_URL` as environment variables.
+### 1. Create Railway Project
+- Visit [railway.app](https://railway.app)
+- Connect your GitHub account
+- Create new project from this repository
 
-## Notes
+### 2. Add PostgreSQL
+- In Railway dashboard: Add → PostgreSQL
+- Railway will auto-set `DATABASE_URL`
 
-- The first user who signs up is created as an `ADMIN`.
-- A seeded admin account is automatically created when the backend first runs using SQLite.
-- The frontend expects the backend API to be available at `http://localhost:4000/api` by default.
+### 3. Set Environment Variables
+In Railway project settings, add:
+```
+JWT_SECRET=your-secure-secret-key-here
+CLIENT_URL=https://your-deployed-url.railway.app
+NODE_ENV=production
+```
 
-## Project structure
+### 4. Deploy
+- Push to GitHub → Railway auto-deploys
+- Backend runs on assigned Railway port
+- Update `CLIENT_URL` in env after getting deployment URL
 
-- `backend/src` — Express API, Sequelize models, middleware, and routes
-- `frontend/src` — React UI with routing, authentication context, and dashboard pages
+### 5. First Setup
+Once deployed, create your admin account via signup (first user becomes admin).
+
+## 🏗 Project Structure
+
+```
+taskflow/
+├── backend/
+│   ├── src/
+│   │   ├── index.js              # Express app entry
+│   │   ├── middleware/
+│   │   │   └── auth.js           # JWT middleware
+│   │   ├── models/               # Sequelize models (User, Project, Task)
+│   │   └── routes/               # API routes
+│   └── package.json
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx               # Main routing
+│   │   ├── contexts/
+│   │   │   └── AuthContext.jsx   # Auth state management
+│   │   ├── pages/                # Page components
+│   │   └── styles.css            # Global styles
+│   └── package.json
+└── README.md
+```
+
+## 🔐 Security Features
+
+- JWT token-based authentication
+- Password hashing with bcryptjs
+- Role-based access control (RBAC)
+- CORS enabled with configurable origins
+- SQL injection protection via Sequelize ORM
+- Input validation on all endpoints
+- Helmet security headers
+
+## 📝 Notes
+
+- **First signup becomes admin** — subsequent signups are regular members
+- **SQLite for local dev** — automatically creates and seeds database
+- **PostgreSQL for production** — Railway deployment uses PostgreSQL
+- **Environment-aware** — automatically detects DATABASE_URL for production
+- **Token expiry** — JWT tokens expire after 7 days
+
+## 🛠 Development
+
+### Backend Structure
+- **Models**: User (auth), Project (team collaboration), Task (work items), ProjectMember (join table)
+- **Middleware**: JWT authentication, role verification
+- **Routes**: RESTful endpoints with proper status codes and error handling
+
+### Frontend Features
+- **React Router** for client-side navigation
+- **Context API** for state management
+- **Responsive CSS** with dark theme
+- **Form validation** with express-validator on backend
+
+## 📞 Support
+
+For issues or feature requests, check the GitHub repository.
+
+## 📄 License
+
+MIT
