@@ -8,7 +8,14 @@ import ProjectPage from './pages/ProjectPage';
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
   if (loading) {
-    return <div className="container"><p>Loading...</p></div>;
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh' }}>
+        <div style={{ textAlign: 'center' }}>
+          <div style={{ fontSize: '2rem', marginBottom: '1rem' }}>⏳</div>
+          <p style={{ color: '#94a3b8' }}>Checking authentication...</p>
+        </div>
+      </div>
+    );
   }
   if (!user) {
     return <Navigate to="/login" replace />;
@@ -20,17 +27,19 @@ function Navbar() {
   const { user, logout } = useAuth();
   return (
     <header className="navbar">
-      <div className="brand">TaskFlow</div>
+      <Link to="/" style={{ textDecoration: 'none' }}>
+        <div className="brand">✨ TaskFlow</div>
+      </Link>
       <nav>
         {user ? (
           <>
-            <Link to="/">Dashboard</Link>
-            <button onClick={logout}>Logout</button>
+            <Link to="/">📊 Dashboard</Link>
+            <button onClick={logout} style={{ padding: '0.5rem 1rem', fontSize: '0.9rem' }}>Logout</button>
           </>
         ) : (
           <>
-            <Link to="/login">Login</Link>
-            <Link to="/signup">Signup</Link>
+            <Link to="/login">🔑 Sign In</Link>
+            <Link to="/signup">✏️ Create Account</Link>
           </>
         )}
       </nav>
